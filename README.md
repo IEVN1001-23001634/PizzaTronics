@@ -2,7 +2,7 @@ PizzaTronics
 
 IEVN1001
 
-Bruno Manuel Andrade Robledo 230061634 85068@alumnos.utleon.edu.mx
+Bruno Manuel Andrade Robledo 23001634 85068@alumnos.utleon.edu.mx
 
 José de Jesús Elias Balderas "matricula 07000915@alumnos.utleon.edu.mx
 
