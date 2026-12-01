@@ -1,0 +1,128 @@
+
+<section class="dashboard">
+  <div class="page-heading">
+    <div>
+      <span class="eyebrow">PANEL DE CONTROL</span>
+      <h1>Bienvenido a PizzaTronics 🍕</h1>
+      <p>Consulta la actividad real de tu pizzería.</p>
+    </div>
+
+    <span class="demo-label">
+      @if (ultimaActualizacion()) {
+        Datos actualizados
+      } @else {
+        Conectando con MySQL...
+      }
+    </span>
+  </div>
+
+  @if (error()) {
+    <div class="dashboard-error" role="alert">
+      <strong>No se pudieron actualizar los datos.</strong>
+      <p>{{ error() }}</p>
+      <button type="button" (click)="cargarDatos()">
+        Reintentar
+      </button>
+    </div>
+  }
+
+  @if (cargando()) {
+    <section class="panel">
+      <p>Consultando los registros de PizzaTronics...</p>
+    </section>
+  } @else {
+    <div class="stats-grid">
+      @for (stat of estadisticas(); track stat.titulo) {
+        <article class="stat-card">
+          <div class="stat-top">
+            <span>{{ stat.titulo }}</span>
+            <span class="stat-icon">{{ stat.icono }}</span>
+          </div>
+
+          <strong>{{ stat.valor }}</strong>
+          <small>{{ stat.cambio }}</small>
+        </article>
+      }
+    </div>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Resumen de operaciones</h2>
+          <p>Distribución de pedidos registrados por estado.</p>
+        </div>
+      </div>
+
+      <div class="operaciones-grid">
+        @for (estado of resumenEstados(); track estado.nombre) {
+          <div class="operacion-card">
+            <strong>{{ estado.cantidad }}</strong>
+            <span>{{ estado.nombre }}</span>
+          </div>
+        }
+      </div>
+    </section>
+
+    <section class="panel">
+      <div class="panel-heading">
+        <div>
+          <h2>Pedidos recientes</h2>
+          <p>Últimos movimientos registrados en MySQL.</p>
+        </div>
+
+        <button
+          type="button"
+          class="refresh-button"
+          (click)="cargarDatos()"
+        >
+          Actualizar
+        </button>
+      </div>
+
+      <div class="table-container">
+        <table>
+          <thead>
+            <tr>
+              <th>Folio</th>
+              <th>Cliente</th>
+              <th>Fecha</th>
+              <th>Total</th>
+              <th>Estado</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (pedido of pedidosRecientes(); track pedido.id_pedido) {
+              <tr>
+                <td>
+                  <strong>{{ pedido.folio }}</strong>
+                </td>
+
+                <td>{{ pedido.cliente_nombre }}</td>
+
+                <td>{{ fechaTexto(pedido.fecha) }}</td>
+
+                <td>{{ formatoMoneda(pedido.total) }}</td>
+
+                <td>
+                  <span
+                    class="status"
+                    [class.entregado]="pedido.estado === 'entregado'"
+                  >
+                    {{ nombreEstado(pedido.estado) }}
+                  </span>
+                </td>
+              </tr>
+            } @empty {
+              <tr>
+                <td colspan="5">
+                  Todavía no hay pedidos registrados.
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    </section>
+  }
+</section>

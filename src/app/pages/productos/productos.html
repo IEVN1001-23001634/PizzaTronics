@@ -1,0 +1,378 @@
+
+<section class="productos-page">
+  <div class="page-header">
+    <div class="page-heading">
+      <span class="eyebrow">PIZZATRONICS / ADMINISTRACIÓN</span>
+      <h1>Gestión de productos</h1>
+    </div>
+
+    <app-chefsito seccion="productos" />
+  </div>
+
+  <div class="stats">
+    <article class="stat">
+      <div class="stat-heading">
+        <span>Productos registrados</span>
+        <span class="stat-icon">🍕</span>
+      </div>
+      <strong>{{ total() }}</strong>
+      <small>Total de productos del catálogo</small>
+    </article>
+
+    <article class="stat">
+      <div class="stat-heading">
+        <span>Disponibles</span>
+        <span class="stat-icon">✅</span>
+      </div>
+      <strong>{{ disponibles() }}</strong>
+      <small>Productos activos para venta</small>
+    </article>
+
+    <article class="stat">
+      <div class="stat-heading">
+        <span>No disponibles</span>
+        <span class="stat-icon">⏳</span>
+      </div>
+      <strong>{{ noDisponibles() }}</strong>
+      <small>Productos temporalmente desactivados</small>
+    </article>
+  </div>
+
+  <div class="catalog-panel">
+    <div class="catalog-heading">
+      <div>
+        <h2>Catálogo de productos</h2>
+        <p>Consulta y administra los productos registrados.</p>
+      </div>
+
+      <button
+        type="button"
+        class="primary-button"
+        (click)="nuevo()"
+        [disabled]="procesando() || servicio.cargando() || !!servicio.error()"
+      >
+        + Nuevo producto
+      </button>
+    </div>
+
+    @if (servicio.error()) {
+      <div class="notice" role="alert">
+        <span>{{ servicio.error() }}</span>
+        <button
+          type="button"
+          (click)="servicio.cargarDatos()"
+          [disabled]="servicio.cargando()"
+        >
+          Reintentar
+        </button>
+      </div>
+    }
+
+    @if (mensaje()) {
+      <div class="notice" role="status">
+        <span>{{ mensaje() }}</span>
+        <button
+          type="button"
+          (click)="mensaje.set('')"
+          aria-label="Cerrar mensaje"
+        >
+          ×
+        </button>
+      </div>
+    }
+
+    <div class="filters">
+      <div class="search-field">
+        <span class="search-icon">⌕</span>
+        <input
+          type="search"
+          placeholder="Buscar por nombre o descripción..."
+          [ngModel]="busqueda()"
+          (ngModelChange)="busqueda.set($event)"
+          aria-label="Buscar productos"
+        />
+      </div>
+
+      <select
+        [ngModel]="categoria()"
+        (ngModelChange)="categoria.set(+$event)"
+        aria-label="Filtrar por categoría"
+      >
+        <option [ngValue]="0">Todas las categorías</option>
+        @for (cat of servicio.categorias; track cat.id_categoria) {
+          <option [ngValue]="cat.id_categoria">
+            {{ cat.nombre }}
+          </option>
+        }
+      </select>
+    </div>
+
+    @if (servicio.cargando()) {
+      <div class="notice" role="status">
+        Cargando productos desde la base de datos...
+      </div>
+    }
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Producto</th>
+            <th>Categoría</th>
+            <th>Precio</th>
+            <th>Disponibilidad</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (producto of productos(); track producto.id_producto) {
+            <tr>
+              <td>
+                <div class="product-info">
+                  <div class="product-image">
+                    @if (producto.imagen) {
+                      <img
+                        [src]="producto.imagen"
+                        [alt]="producto.nombre"
+                        loading="lazy"
+                      />
+                    } @else {
+                      <span>🍕</span>
+                    }
+                  </div>
+
+                  <div class="product-text">
+                    <strong>{{ producto.nombre }}</strong>
+                    <small>{{ producto.descripcion }}</small>
+                  </div>
+                </div>
+              </td>
+
+              <td>
+                <span class="category-label">
+                  {{ servicio.nombreCategoria(producto.id_categoria) }}
+                </span>
+              </td>
+
+              <td class="price">
+                {{ producto.precio.toLocaleString('es-MX', {
+                  style: 'currency',
+                  currency: 'MXN'
+                }) }}
+              </td>
+
+              <td>
+                <button
+                  type="button"
+                  class="availability"
+                  [class.available]="producto.disponibilidad"
+                  (click)="cambiarDisponibilidad(producto.id_producto)"
+                  [disabled]="procesando()"
+                  [attr.aria-label]="'Cambiar disponibilidad de ' + producto.nombre"
+                >
+                  <span class="availability-dot"></span>
+                  {{ producto.disponibilidad ? 'Disponible' : 'No disponible' }}
+                </button>
+              </td>
+
+              <td>
+                <div class="actions">
+                  @if (eliminando() === producto.id_producto) {
+                    <span class="confirm-text">¿Eliminar?</span>
+
+                    <button
+                      type="button"
+                      class="danger"
+                      (click)="eliminar(producto.id_producto)"
+                      [disabled]="procesando()"
+                    >
+                      Sí
+                    </button>
+
+                    <button
+                      type="button"
+                      (click)="cancelarEliminacion()"
+                      [disabled]="procesando()"
+                    >
+                      No
+                    </button>
+                  } @else {
+                    <button
+                      type="button"
+                      (click)="editar(producto)"
+                      [disabled]="procesando()"
+                    >
+                      Editar
+                    </button>
+
+                    <button
+                      type="button"
+                      class="danger"
+                      (click)="confirmarEliminacion(producto.id_producto)"
+                      [disabled]="procesando()"
+                    >
+                      Eliminar
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="5" class="empty-state">
+                <span>🔎</span>
+                <strong>{{ servicio.cargando() ? 'Cargando productos...' : servicio.error() ? 'No fue posible cargar los productos' : 'No se encontraron productos' }}</strong>
+                @if (!servicio.cargando() && !servicio.error()) {
+                  <p>Prueba con otro nombre o selecciona una categoría diferente.</p>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="catalog-footer">
+      <span>
+        Mostrando {{ productos().length }} de {{ total() }} productos
+      </span>
+    </div>
+  </div>
+</section>
+
+@if (formularioVisible()) {
+  <div class="modal-backdrop">
+    <div
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="producto-modal-title"
+    >
+      <div class="modal-header">
+        <div>
+          <span class="eyebrow">CATÁLOGO PIZZATRONICS</span>
+          <h2 id="producto-modal-title">
+            {{ editando() !== null ? 'Editar producto' : 'Nuevo producto' }}
+          </h2>
+          <p>
+            {{ editando() !== null
+              ? 'Modifica la información del producto.'
+              : 'Completa los datos para agregar un nuevo producto.'
+            }}
+          </p>
+        </div>
+
+        <button
+          type="button"
+          class="close-button"
+          (click)="cerrarFormulario()"
+          [disabled]="procesando()"
+          aria-label="Cerrar formulario"
+        >
+          ×
+        </button>
+      </div>
+
+      <form (ngSubmit)="guardar()">
+        @if (mensaje()) {
+          <div class="notice" role="status">
+            {{ mensaje() }}
+          </div>
+        }
+        <fieldset [disabled]="procesando()" style="border: 0; margin: 0; padding: 0; min-width: 0;">
+        <div class="form-grid">
+          <label class="full">
+            Nombre del producto
+            <input
+              name="nombre"
+              type="text"
+              [(ngModel)]="formulario.nombre"
+              required
+              maxlength="100"
+              placeholder="Ej. Pizza Hawaiana"
+            />
+          </label>
+
+          <label>
+            Categoría
+            <select
+              name="categoria"
+              [(ngModel)]="formulario.id_categoria"
+              required
+            >
+              @for (cat of servicio.categorias; track cat.id_categoria) {
+                <option [ngValue]="cat.id_categoria">
+                  {{ cat.nombre }}
+                </option>
+              }
+            </select>
+          </label>
+
+          <label>
+            Precio (MXN)
+            <input
+              name="precio"
+              type="number"
+              [(ngModel)]="formulario.precio"
+              required
+              min="0.01"
+              step="0.01"
+              placeholder="0.00"
+            />
+          </label>
+
+          <label class="full">
+            Descripción
+            <textarea
+              name="descripcion"
+              [(ngModel)]="formulario.descripcion"
+              rows="3"
+              maxlength="500"
+              placeholder="Describe los ingredientes o características..."
+            ></textarea>
+          </label>
+
+          <label class="full">
+            URL de imagen (opcional)
+            <input
+              name="imagen"
+              type="url"
+              [(ngModel)]="formulario.imagen"
+              placeholder="https://ejemplo.com/imagen.jpg"
+            />
+          </label>
+
+          <label class="checkbox-label full">
+            <input
+              name="disponibilidad"
+              type="checkbox"
+              [(ngModel)]="formulario.disponibilidad"
+            />
+            <span>Producto disponible para venta</span>
+          </label>
+        </div>
+
+        </fieldset>
+        <div class="form-footer">
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="cerrarFormulario()"
+            [disabled]="procesando()"
+          >
+            Cancelar
+          </button>
+
+          <button
+            type="submit"
+            class="primary-button"
+            [disabled]="procesando()"
+          >
+            {{ procesando() ? 'Guardando...' : editando() !== null ? 'Guardar cambios' : 'Registrar producto' }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

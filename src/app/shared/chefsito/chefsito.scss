@@ -1,0 +1,262 @@
+
+:host {
+  display: inline-flex;
+  flex-shrink: 0;
+  max-width: 100%;
+  vertical-align: middle;
+}
+
+.chefsito {
+  position: relative;
+  max-width: 100%;
+  transform-origin: center bottom;
+  isolation: isolate;
+}
+
+.mascota {
+  display: block;
+  width: 100%;
+  transform-origin: center bottom;
+
+  img {
+    display: block;
+    width: 100%;
+    height: auto;
+    object-fit: contain;
+    user-select: none;
+    border-radius: 12px;
+  }
+}
+
+.animado {
+  .mascota {
+    animation: flotar 3s ease-in-out infinite;
+  }
+
+  &:hover .mascota {
+    animation: saludar .75s ease-in-out;
+  }
+}
+
+.seccion-inicio.animado .mascota {
+  animation: flotar 3s ease-in-out infinite;
+}
+
+.seccion-productos.animado .mascota {
+  animation: presentar 3.2s ease-in-out infinite;
+}
+
+.seccion-pedidos.animado .mascota {
+  animation: caminar 1.4s ease-in-out infinite;
+}
+
+.seccion-clientes.animado .mascota {
+  animation: atender 3s ease-in-out infinite;
+}
+
+.seccion-cocina.animado .mascota {
+  animation: cocinar 2.2s ease-in-out infinite;
+}
+
+.seccion-inventario.animado .mascota {
+  animation: revisar 3s ease-in-out infinite;
+}
+
+.seccion-ventas.animado .mascota {
+  animation: contar 2.5s ease-in-out infinite;
+}
+
+.efecto {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  font-size: 18px;
+  font-weight: 800;
+  color: #ffd02e;
+  pointer-events: none;
+  text-shadow: 0 2px 4px #40103966;
+  animation: aparecer 2s ease-in-out infinite;
+}
+
+.efecto-pizza {
+  right: 8%;
+  top: 9%;
+}
+
+.efecto-pedido {
+  right: 4%;
+  top: 40%;
+}
+
+.efecto-cliente {
+  right: 4%;
+  top: 8%;
+  color: #f32b47;
+}
+
+.efecto-inventario {
+  right: 4%;
+  top: 14%;
+  color: #55a25c;
+}
+
+.efecto-venta {
+  right: 7%;
+  top: 8%;
+}
+
+.efecto-inicio {
+  right: 9%;
+  top: 10%;
+}
+
+.vapor {
+  position: absolute;
+  top: 9%;
+  right: 14%;
+  width: 13px;
+  height: 24px;
+  border-left: 3px solid #fff0ce;
+  border-radius: 50%;
+  opacity: 0;
+  pointer-events: none;
+  animation: vapor 2.2s ease-in-out infinite;
+}
+
+.vapor-2 {
+  right: 23%;
+  animation-delay: .8s;
+}
+
+@keyframes flotar {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-7px);
+  }
+}
+
+@keyframes presentar {
+  0%, 100% {
+    transform: translateY(0) rotate(0deg);
+  }
+
+  50% {
+    transform: translateY(-6px) rotate(-2deg);
+  }
+}
+
+@keyframes caminar {
+  0%, 100% {
+    transform: translateX(0) rotate(-1deg);
+  }
+
+  50% {
+    transform: translateX(5px) rotate(2deg);
+  }
+}
+
+@keyframes atender {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+
+  50% {
+    transform: rotate(3deg);
+  }
+}
+
+@keyframes cocinar {
+  0%, 100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+
+  50% {
+    transform: translateY(-4px) rotate(3deg);
+  }
+}
+
+@keyframes revisar {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+
+  50% {
+    transform: rotate(-3deg) translateY(-3px);
+  }
+}
+
+@keyframes contar {
+  0%, 100% {
+    transform: translateY(0);
+  }
+
+  50% {
+    transform: translateY(-5px);
+  }
+}
+
+@keyframes saludar {
+  0%, 100% {
+    transform: rotate(0deg);
+  }
+
+  25% {
+    transform: rotate(-5deg);
+  }
+
+  75% {
+    transform: rotate(5deg);
+  }
+}
+
+@keyframes aparecer {
+  0%, 100% {
+    opacity: 0;
+    transform: scale(.5) translateY(5px);
+  }
+
+  50% {
+    opacity: 1;
+    transform: scale(1.3) translateY(-8px);
+  }
+}
+
+@keyframes vapor {
+  0% {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+
+  40% {
+    opacity: .8;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translateY(-22px);
+  }
+}
+
+@media (max-width: 650px) {
+  .efecto {
+    font-size: 13px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chefsito,
+  .mascota,
+  .efecto,
+  .vapor {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .efecto,
+  .vapor {
+    display: none;
+  }
+}

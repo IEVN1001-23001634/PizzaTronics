@@ -1,0 +1,378 @@
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  width: 100%;
+  min-width: 0;
+}
+
+body {
+  margin: 0;
+  width: 100%;
+  min-width: 0;
+  background: #f8f9fb;
+  color: #222;
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+button,
+a,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+img,
+video,
+canvas,
+svg {
+  max-width: 100%;
+}
+
+.dashboard {
+  width: 100%;
+  min-width: 0;
+  max-width: 1400px;
+  margin: 0 auto;
+}
+
+.page-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+  min-width: 0;
+
+  > div {
+    min-width: 0;
+    flex: 1 1 260px;
+  }
+
+  h1 {
+    font-size: clamp(22px, 2.5vw, 32px);
+    line-height: 1.2;
+    margin: 8px 0 12px;
+    overflow-wrap: anywhere;
+  }
+
+  p {
+    color: #777;
+    margin: 0;
+    line-height: 1.5;
+  }
+}
+
+.eyebrow {
+  color: #e84f18;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+.demo-label {
+  background: #fff3e9;
+  color: #c04b1d;
+  padding: 10px 14px;
+  border-radius: 20px;
+  font-size: 12px;
+  white-space: normal;
+  text-align: center;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: clamp(12px, 1.5vw, 18px);
+  margin-bottom: 28px;
+  width: 100%;
+  min-width: 0;
+}
+
+.stat-card {
+  min-width: 0;
+  background: white;
+  padding: clamp(16px, 2vw, 24px);
+  border: 1px solid #ececec;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+
+  strong {
+    display: block;
+    font-size: clamp(24px, 2.5vw, 30px);
+    margin: 15px 0 8px;
+    overflow-wrap: anywhere;
+  }
+
+  small {
+    color: #888;
+    line-height: 1.4;
+  }
+}
+
+.stat-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  color: #777;
+  min-width: 0;
+
+  > span:first-child {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+
+.stat-icon {
+  font-size: 24px;
+  flex-shrink: 0;
+}
+
+.panel {
+  width: 100%;
+  min-width: 0;
+  background: white;
+  border-radius: 16px;
+  border: 1px solid #ececec;
+  overflow: hidden;
+}
+
+.panel-heading {
+  padding: clamp(16px, 2vw, 24px);
+
+  h2 {
+    margin: 0 0 8px;
+    font-size: clamp(18px, 2vw, 22px);
+  }
+
+  p {
+    margin: 0;
+    color: #888;
+    line-height: 1.5;
+  }
+}
+
+.table-container {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+table {
+  width: 100%;
+  min-width: 580px;
+  border-collapse: collapse;
+  text-align: left;
+
+  th,
+  td {
+    padding: 17px clamp(14px, 2vw, 24px);
+    border-top: 1px solid #f0f0f0;
+    white-space: nowrap;
+  }
+
+  th {
+    color: #777;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  td {
+    font-size: 14px;
+  }
+}
+
+.status {
+  display: inline-block;
+  padding: 7px 12px;
+  border-radius: 20px;
+  background: #fff3e0;
+  color: #a76500;
+  font-size: 12px;
+  white-space: nowrap;
+
+  &.entregado {
+    background: #e9f8ee;
+    color: #25834a;
+  }
+}
+
+@media (max-width: 600px) {
+  .page-heading {
+    margin-bottom: 20px;
+    gap: 12px;
+  }
+
+  .stats-grid {
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+
+  .panel,
+  .stat-card {
+    border-radius: 12px;
+  }
+}
+
+
+.menu-page .product-image {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #fff8eb;
+}
+
+.menu-page .product-image img {
+  display: block;
+  width: auto !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: center;
+  image-rendering: auto;
+}
+
+.menu-page .product-card:hover .product-image img {
+  transform: none !important;
+}
+
+.menu-page .cart-item-image {
+  background: #fff8eb;
+}
+
+.menu-page .cart-item-image img {
+  display: block;
+  width: auto !important;
+  height: auto !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: contain !important;
+  object-position: center;
+}
+
+app-menu-publico .menu-page {
+  background-color: #fff8e7 !important;
+  background-image:
+    linear-gradient(rgba(255, 248, 231, .84), rgba(255, 248, 231, .84)),
+    url('/images/fondos/fondo-menu.png') !important;
+  background-repeat: no-repeat, no-repeat !important;
+  background-position: center center, center top !important;
+  background-size: 100% 100%, 100% auto !important;
+  background-attachment: fixed, fixed !important;
+}
+
+app-checkout-publico .checkout-page,
+app-checkout-publico .checkout-page.delivery-checkout {
+  background-color: #fff8e7 !important;
+  background-image:
+    linear-gradient(rgba(255, 248, 231, .83), rgba(255, 248, 231, .83)),
+    url('/images/fondos/fondo-pagos.png') !important;
+  background-repeat: no-repeat, no-repeat !important;
+  background-position: center center, center center !important;
+  background-size: 100% 100%, cover !important;
+  background-attachment: fixed, fixed !important;
+}
+
+app-seguimiento,
+app-seguimiento .pagina {
+  background-color: #fff8e7 !important;
+  background-image:
+    linear-gradient(rgba(255, 248, 231, .85), rgba(255, 248, 231, .85)),
+    url('/images/fondos/fondo-seguimiento.png') !important;
+  background-repeat: no-repeat, no-repeat !important;
+  background-position: center center, center center !important;
+  background-size: 100% 100%, cover !important;
+  background-attachment: fixed, fixed !important;
+}
+
+@media (max-width: 700px) {
+  app-menu-publico .menu-page {
+    background-position: center center, center top !important;
+    background-size: 100% 100%, auto 100dvh !important;
+  }
+
+  app-checkout-publico .checkout-page,
+  app-checkout-publico .checkout-page.delivery-checkout,
+  app-seguimiento,
+  app-seguimiento .pagina {
+    background-attachment: scroll, scroll !important;
+    background-size: 100% 100%, cover !important;
+  }
+}
+
+/* PIZZATRONICS_FONDO_SUCURSAL_INICIO */
+app-tablero-sucursal .pantalla {
+  background-color: #fff8e7 !important;
+  background-image:
+    linear-gradient(rgba(255, 248, 231, .76), rgba(255, 248, 231, .76)),
+    url('/images/fondos/fondo-sucursal.png') !important;
+  background-repeat: no-repeat, no-repeat !important;
+  background-position: center, center top !important;
+  background-size: cover, cover !important;
+  background-attachment: fixed, fixed !important;
+}
+
+app-tablero-sucursal .cabecera {
+  background: #fff2c8 !important;
+}
+
+@media (max-width: 700px) {
+  app-tablero-sucursal .pantalla {
+    background-attachment: scroll, scroll !important;
+    background-position: center, center top !important;
+    background-size: cover, auto 100dvh !important;
+  }
+}
+/* PIZZATRONICS_FONDO_SUCURSAL_FIN */
+
+
+:is(app-productos, app-pedidos, app-inventario, app-ventas, app-dashboard, app-clientes, app-empleados) :is(.table-wrapper, .tabla-scroll, .tabla-wrap) {
+  max-width: 100%;
+  min-width: 0;
+  max-height: min(65dvh, 560px);
+  overflow: auto;
+  border: 1px solid #EEDFC5;
+  border-radius: 12px;
+  scrollbar-width: thin;
+}
+:is(app-productos, app-pedidos, app-inventario, app-ventas, app-dashboard, app-clientes, app-empleados) :is(.table-wrapper, .tabla-scroll, .tabla-wrap) table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
+:is(app-productos, app-pedidos, app-inventario, app-ventas, app-dashboard, app-clientes, app-empleados) :is(.table-wrapper, .tabla-scroll, .tabla-wrap) thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+}
+app-cocina .grid {
+  max-height: 72dvh;
+  overflow-y: auto;
+  align-items: start;
+  padding: 4px 8px 8px 4px;
+  scrollbar-width: thin;
+}
+app-cocina .preparaciones {
+  max-height: 48dvh;
+  overflow-y: auto;
+  border: 1px solid #EEDFC5;
+  border-radius: 14px;
+  padding: 8px;
+  scrollbar-width: thin;
+}
+@media (max-width: 650px) {
+  app-cocina .grid { grid-template-columns: minmax(0, 1fr); }
+  :is(app-productos, app-pedidos, app-inventario, app-ventas, app-dashboard, app-clientes, app-empleados) :is(.table-wrapper, .tabla-scroll, .tabla-wrap) { max-height: 60dvh; }
+}

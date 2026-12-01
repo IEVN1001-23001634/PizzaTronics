@@ -1,0 +1,96 @@
+
+@if (esAdmin()) {
+  <div class="app-layout">
+    <aside class="sidebar" [class.open]="menuOpen()">
+      <div class="brand">
+        <div class="brand-icon"><img src="/Logo_PizzaTronics.png" alt="Logo oficial de PizzaTronics" /></div>
+
+        <div>
+          <h2>PizzaTronics</h2>
+          <span>Panel de personal</span>
+        </div>
+      </div>
+
+      <p class="menu-label">MENÚ PRINCIPAL</p>
+
+      <nav class="navigation">
+        @for (item of menu(); track item.ruta) {
+          <a
+            [routerLink]="item.ruta"
+            routerLinkActive="active"
+            [routerLinkActiveOptions]="{ exact: true }"
+            (click)="cerrarMenu()"
+          >
+            <span class="nav-icon">{{ item.icono }}</span>
+            <span>{{ item.nombre }}</span>
+          </a>
+        }
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="avatar">{{ iniciales() }}</div>
+
+        <div class="employee-info">
+          <strong>{{ nombreEmpleado() }}</strong>
+          <small>{{ rolEmpleado() }}</small>
+        </div>
+      </div>
+
+      @if (errorSesion()) {
+        <p class="session-error" role="alert">
+          {{ errorSesion() }}
+        </p>
+      }
+
+      <button
+        type="button"
+        class="logout-button"
+        [disabled]="cerrandoSesion()"
+        (click)="salir()"
+      >
+        {{ cerrandoSesion() ? 'Cerrando sesión...' : 'Cerrar sesión' }}
+      </button>
+    </aside>
+
+    @if (menuOpen()) {
+      <button
+        type="button"
+        class="overlay"
+        aria-label="Cerrar menú"
+        (click)="cerrarMenu()"
+      ></button>
+    }
+
+    <div class="main-container">
+      <header class="topbar">
+        <button
+          type="button"
+          class="menu-toggle"
+          aria-label="Abrir o cerrar menú"
+          (click)="menuOpen.set(!menuOpen())"
+        >
+          ☰
+        </button>
+
+        <div class="topbar-title">
+          <img class="topbar-logo" src="/Logo_PizzaTronics.png" alt="" aria-hidden="true" />
+          <div class="topbar-title-copy">
+            <strong>PizzaTronics</strong>
+            <span>Sistema de gestión</span>
+          </div>
+        </div>
+
+        <div class="topbar-user">
+          <span class="status-dot"></span>
+          <span>{{ rolEmpleado() }}</span>
+        </div>
+      </header>
+
+      <main class="content">
+        <router-outlet />
+      </main>
+    </div>
+  </div>
+} @else {
+  <router-outlet />
+}

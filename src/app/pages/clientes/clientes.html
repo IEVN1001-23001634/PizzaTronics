@@ -1,0 +1,331 @@
+
+<section class="clientes-page">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">PIZZATRONICS / ADMINISTRACIÓN</span>
+      <h1>Gestión de clientes</h1>
+    </div>
+
+    <app-chefsito seccion="clientes" [tamano]="140" />
+  </div>
+
+  <div class="stats">
+    <article class="stat">
+      <span>Clientes registrados</span>
+      <strong>{{ total() }}</strong>
+      <small>Total en el directorio</small>
+    </article>
+
+    <article class="stat">
+      <span>Clientes activos</span>
+      <strong>{{ activos() }}</strong>
+      <small>Disponibles para atención</small>
+    </article>
+
+    <article class="stat">
+      <span>Clientes inactivos</span>
+      <strong>{{ inactivos() }}</strong>
+      <small>Temporalmente desactivados</small>
+    </article>
+  </div>
+
+  <div class="panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Directorio de clientes</h2>
+        <p>Consulta, registra y modifica información.</p>
+      </div>
+
+      <button type="button" class="primary-button" (click)="nuevo()">
+        + Nuevo cliente
+      </button>
+    </div>
+
+    @if (!formularioVisible() && (error() || servicio.error())) {
+      <div class="error-message" role="alert">
+        {{ error() || servicio.error() }}
+      </div>
+    }
+
+    @if (mensaje()) {
+      <div class="notice" role="status">
+        {{ mensaje() }}
+        <button type="button" (click)="mensaje.set('')">×</button>
+      </div>
+    }
+
+    <div class="filters">
+      <input
+        type="search"
+        placeholder="Buscar nombre, correo o teléfono..."
+        [ngModel]="busqueda()"
+        (ngModelChange)="busqueda.set($event)"
+        aria-label="Buscar clientes"
+      />
+
+      <select
+        [ngModel]="filtroEstado()"
+        (ngModelChange)="filtroEstado.set($event)"
+        aria-label="Filtrar clientes"
+      >
+        <option value="todos">Todos los estados</option>
+        <option value="activo">Activos</option>
+        <option value="inactivo">Inactivos</option>
+      </select>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Cliente</th>
+            <th>Teléfono</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (cliente of clientes(); track cliente.id_usuario) {
+            <tr>
+              <td>
+                <div class="cliente-info">
+                  <div class="avatar">
+                    {{ cliente.nombre.charAt(0).toUpperCase() }}
+                  </div>
+
+                  <div>
+                    <strong>{{ nombreCompleto(cliente) }}</strong>
+                    <small>{{ cliente.correo }}</small>
+                  </div>
+                </div>
+              </td>
+
+              <td>{{ cliente.telefono }}</td>
+
+              <td>
+                <button
+                  type="button"
+                  class="estado"
+                  [class.activo]="cliente.estado === 'activo'"
+                  (click)="cambiarEstado(cliente.id_usuario)"
+                >
+                  {{ cliente.estado === 'activo' ? 'Activo' : 'Inactivo' }}
+                </button>
+              </td>
+
+              <td>
+                <div class="actions">
+                  @if (eliminando() === cliente.id_usuario) {
+                    <span>¿Eliminar?</span>
+                    <button
+                      type="button"
+                      class="danger"
+                      (click)="eliminar(cliente.id_usuario)"
+                    >
+                      Sí
+                    </button>
+                    <button
+                      type="button"
+                      (click)="eliminando.set(null)"
+                    >
+                      No
+                    </button>
+                  } @else {
+                    <button type="button" (click)="editar(cliente)">
+                      Editar
+                    </button>
+                    <button
+                      type="button"
+                      class="danger"
+                      (click)="confirmarEliminacion(cliente.id_usuario)"
+                    >
+                      Eliminar
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4" class="empty">
+                No se encontraron clientes.
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel-footer">
+      Mostrando {{ clientes().length }} de {{ total() }} clientes
+    </div>
+  </div>
+</section>
+
+@if (formularioVisible()) {
+  <div class="modal-backdrop">
+    <div
+      class="modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="cliente-modal-title"
+    >
+      <div class="modal-heading">
+        <div>
+          <span class="eyebrow">PIZZATRONICS</span>
+          <h2 id="cliente-modal-title">
+            {{ editando() !== null ? 'Editar cliente' : 'Nuevo cliente' }}
+          </h2>
+          <p>Completa la información del cliente.</p>
+        </div>
+
+        <button
+          type="button"
+          class="close-button"
+          (click)="cerrar()"
+          aria-label="Cerrar formulario"
+        >
+          ×
+        </button>
+      </div>
+
+      <form (ngSubmit)="guardar()">
+        <div class="form-grid">
+          <label>
+            Nombre *
+            <input
+              name="nombre"
+              [(ngModel)]="formulario.nombre"
+              required
+              maxlength="100"
+            />
+          </label>
+
+          <label>
+            Apellido paterno
+            <input
+              name="apellido_paterno"
+              [(ngModel)]="formulario.apellido_paterno"
+              maxlength="100"
+            />
+          </label>
+
+          <label>
+            Apellido materno
+            <input
+              name="apellido_materno"
+              [(ngModel)]="formulario.apellido_materno"
+              maxlength="100"
+            />
+          </label>
+
+          <label>
+            Teléfono *
+            <input
+              name="telefono"
+              type="tel"
+              [(ngModel)]="formulario.telefono"
+              required
+              maxlength="20"
+            />
+          </label>
+
+          <label class="full">
+            Correo electrónico
+            <input
+              name="correo"
+              type="email"
+              [(ngModel)]="formulario.correo"
+              maxlength="150"
+            />
+          </label>
+
+          <label class="full">
+            Estado
+            <select name="estado" [(ngModel)]="formulario.estado">
+              <option value="activo">Activo</option>
+              <option value="inactivo">Inactivo</option>
+            </select>
+          </label>
+        </div>
+
+        <h3>Dirección de entrega</h3>
+        <p class="form-hint">Opcional por el momento.</p>
+
+        <div class="form-grid">
+          <label>
+            Calle
+            <input
+              name="calle"
+              [(ngModel)]="formulario.direccion.calle"
+            />
+          </label>
+
+          <label>
+            Número
+            <input
+              name="numero"
+              [(ngModel)]="formulario.direccion.numero"
+            />
+          </label>
+
+          <label>
+            Colonia
+            <input
+              name="colonia"
+              [(ngModel)]="formulario.direccion.colonia"
+            />
+          </label>
+
+          <label>
+            Ciudad
+            <input
+              name="ciudad"
+              [(ngModel)]="formulario.direccion.ciudad"
+            />
+          </label>
+
+          <label>
+            Código postal
+            <input
+              name="codigo_postal"
+              [(ngModel)]="formulario.direccion.codigo_postal"
+              maxlength="10"
+              inputmode="numeric"
+            />
+          </label>
+
+          <label class="full">
+            Referencias
+            <textarea
+              name="referencia"
+              [(ngModel)]="formulario.direccion.referencia"
+              rows="2"
+            ></textarea>
+          </label>
+        </div>
+
+        @if (error()) {
+          <div class="error-message" role="alert">
+            {{ error() }}
+          </div>
+        }
+
+        <div class="form-footer">
+          <button
+            type="button"
+            class="secondary-button"
+            (click)="cerrar()"
+          >
+            Cancelar
+          </button>
+
+          <button type="submit" class="primary-button" [disabled]="guardando()">
+            {{ guardando() ? 'Guardando...' : (editando() !== null ? 'Guardar cambios' : 'Registrar cliente') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+}

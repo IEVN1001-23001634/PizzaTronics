@@ -1,0 +1,48 @@
+
+<div
+  class="chefsito"
+  [class]="'chefsito seccion-' + seccionActual() + (animado() ? ' animado' : '')"
+  [style.width.px]="tamano()"
+  role="img"
+  [attr.aria-label]="descripcion()"
+>
+  <div class="mascota">
+    <img
+      [src]="imagen()"
+      [alt]="descripcion()"
+      draggable="false"
+      loading="eager"
+    />
+  </div>
+
+  @if (animado()) {
+    @if (seccionActual() === 'cocina') {
+      <div class="vapor vapor-1"></div>
+      <div class="vapor vapor-2"></div>
+    }
+
+    @if (seccionActual() === 'productos') {
+      <span class="efecto efecto-pizza">✦</span>
+    }
+
+    @if (seccionActual() === 'pedidos') {
+      <span class="efecto efecto-pedido">➜</span>
+    }
+
+    @if (seccionActual() === 'clientes') {
+      <span class="efecto efecto-cliente">♥</span>
+    }
+
+    @if (seccionActual() === 'inventario') {
+      <span class="efecto efecto-inventario">✓</span>
+    }
+
+    @if (seccionActual() === 'ventas') {
+      <span class="efecto efecto-venta">$</span>
+    }
+
+    @if (seccionActual() === 'inicio') {
+      <span class="efecto efecto-inicio">✦</span>
+    }
+  }
+</div>

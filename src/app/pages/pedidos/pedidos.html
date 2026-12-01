@@ -1,0 +1,616 @@
+
+<section class="pedidos-page">
+  <div class="page-header">
+    <div>
+      <span class="eyebrow">PIZZATRONICS / OPERACIONES</span>
+      <h1>Gestión de pedidos</h1>
+    </div>
+
+    <app-chefsito seccion="pedidos" [tamano]="145" />
+  </div>
+
+  <div class="stats">
+    <article class="stat">
+      <span>Total de pedidos</span>
+      <strong>{{ totalPedidos() }}</strong>
+      <small>Pedidos registrados</small>
+    </article>
+
+    <article class="stat">
+      <span>En proceso</span>
+      <strong>{{ pendientes() }}</strong>
+      <small>Pendientes de completar</small>
+    </article>
+
+    <article class="stat">
+      <span>Entregados</span>
+      <strong>{{ entregados() }}</strong>
+      <small>Pedidos finalizados</small>
+    </article>
+  </div>
+
+  <section class="panel">
+    <div class="panel-heading">
+      <div>
+        <h2>Pedidos registrados</h2>
+        <p>Consulta y administra los pedidos de PizzaTronics.</p>
+      </div>
+
+      <button
+        class="primary-button"
+        type="button"
+        (click)="nuevo()"
+      >
+        + Nuevo pedido
+      </button>
+    </div>
+
+    @if (mensaje()) {
+      <div class="notice" role="status">
+        <span>{{ mensaje() }}</span>
+        <button
+          type="button"
+          (click)="mensaje.set('')"
+        >
+          ×
+        </button>
+      </div>
+    }
+
+    @if (servicio.error()) {
+      <div class="error-message" role="alert">{{ servicio.error() }}</div>
+    }
+    <button type="button" (click)="servicio.cargarDatos()">Actualizar pedidos</button>
+    <div class="filters">
+      <input
+        type="search"
+        placeholder="Buscar por folio o cliente..."
+        aria-label="Buscar pedidos"
+        [ngModel]="busqueda()"
+        (ngModelChange)="busqueda.set($event)"
+      />
+
+      <select
+        aria-label="Filtrar por estado"
+        [ngModel]="filtroEstado()"
+        (ngModelChange)="filtroEstado.set($event)"
+      >
+        <option value="todos">Todos los estados</option>
+        <option value="pendiente">Pendiente</option>
+        <option value="aceptado">Aceptado</option>
+        <option value="en_preparacion">En preparación</option>
+        <option value="listo">Listo</option>
+        <option value="en_reparto">En reparto</option>
+        <option value="entregado">Entregado</option>
+        <option value="cancelado">Cancelado</option>
+      </select>
+    </div>
+
+    <div class="table-wrapper">
+      <table>
+        <thead>
+          <tr>
+            <th>Folio</th>
+            <th>Cliente</th>
+            <th>Fecha</th>
+            <th>Tipo</th>
+            <th>Total</th>
+            <th>Estado</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          @for (pedido of pedidosFiltrados(); track pedido.id_pedido) {
+            <tr>
+              <td>
+                <strong>{{ pedido.folio }}</strong>
+              </td>
+
+              <td>{{ pedido.cliente_nombre }}</td>
+
+              <td>{{ fechaTexto(pedido.fecha) }}</td>
+
+              <td>
+                {{
+                  pedido.canal === 'domicilio'
+                    ? 'Domicilio'
+                    : 'Sucursal'
+                }}
+              </td>
+
+              <td class="money">
+                {{ formatoMoneda(pedido.total) }}
+              </td>
+
+              <td>
+                <span
+                  class="status"
+                  [class]="pedido.estado"
+                >
+                  {{ servicio.nombreEstado(pedido.estado) }}
+                </span>
+              </td>
+
+              <td>
+                <div class="actions">
+                  <button
+                    type="button"
+                    (click)="verDetalle(pedido)"
+                  >
+                    Detalles
+                  </button>
+
+                  @if (servicio.siguienteEstado(pedido)) {
+                    <button
+                      type="button"
+                      class="advance-button"
+                      (click)="avanzar(pedido)"
+                    >
+                      Avanzar
+                    </button>
+                  }
+                </div>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="empty">
+                <span>🛒</span>
+                <strong>No se encontraron pedidos</strong>
+                <p>Registra uno nuevo para comenzar.</p>
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+
+    <div class="panel-footer">
+      Mostrando {{ pedidosFiltrados().length }}
+      de {{ totalPedidos() }} pedidos
+    </div>
+  </section>
+</section>
+
+@if (formularioVisible()) {
+  <div class="modal-backdrop">
+    <div
+      class="modal modal-large"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="nuevo-pedido-title"
+    >
+      <div class="modal-heading">
+        <div>
+          <span class="eyebrow">NUEVO REGISTRO</span>
+          <h2 id="nuevo-pedido-title">Nuevo pedido</h2>
+          <p>Selecciona el cliente y los productos.</p>
+        </div>
+
+        <button
+          type="button"
+          class="close-button"
+          (click)="cerrar()"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="order-form">
+        <div class="order-main">
+          <div class="form-section">
+            <h3>1. Información del cliente</h3>
+
+            <label>
+              Cliente
+
+              <select
+                [ngModel]="clienteId()"
+                (ngModelChange)="clienteId.set(+$event)"
+              >
+                <option [ngValue]="0">
+                  Seleccionar cliente
+                </option>
+
+                @for (
+                  cliente of clientesActivos();
+                  track cliente.id_usuario
+                ) {
+                  <option [ngValue]="cliente.id_usuario">
+                    {{ nombreCliente(cliente.id_usuario) }}
+                  </option>
+                }
+              </select>
+            </label>
+
+            <label>
+              Tipo de entrega
+
+              <select
+                [ngModel]="canal()"
+                (ngModelChange)="canal.set($event)"
+              >
+                <option value="sucursal">
+                  Recoger en sucursal
+                </option>
+
+                <option value="domicilio">
+                  Entrega a domicilio
+                </option>
+              </select>
+            </label>
+
+            @if (canal() === 'domicilio' && clienteId()) {
+              <div class="address-box">
+                <strong>Dirección registrada</strong>
+
+                <p>
+                  {{
+                    direccionCliente() ||
+                    'Este cliente no tiene dirección registrada.'
+                  }}
+                </p>
+              </div>
+            }
+          </div>
+
+          <div class="form-section">
+            <h3>2. Seleccionar productos</h3>
+
+            <input
+              type="search"
+              placeholder="Buscar pizzas, bebidas y más..."
+              [ngModel]="busquedaProducto()"
+              (ngModelChange)="busquedaProducto.set($event)"
+            />
+
+            <div class="product-list">
+              @for (
+                producto of catalogo();
+                track producto.id_producto
+              ) {
+                <div class="product-item">
+                  <div class="product-icon">
+                    @if (producto.imagen) {
+                      <img
+                        [src]="producto.imagen"
+                        [alt]="producto.nombre"
+                      />
+                    } @else {
+                      🍕
+                    }
+                  </div>
+
+                  <div class="product-description">
+                    <strong>{{ producto.nombre }}</strong>
+
+                    <small>
+                      {{ formatoMoneda(producto.precio) }}
+                    </small>
+                  </div>
+
+                  <button
+                    type="button"
+                    class="add-button"
+                    (click)="agregarProducto(producto.id_producto)"
+                  >
+                    + Agregar
+                  </button>
+                </div>
+              } @empty {
+                <p class="muted">
+                  No hay productos disponibles.
+                </p>
+              }
+            </div>
+          </div>
+        </div>
+
+        <aside class="cart-panel">
+          <h3>3. Resumen del pedido</h3>
+
+          @if (carrito().length === 0) {
+            <div class="empty-cart">
+              <span>🛒</span>
+              <p>Agrega productos para comenzar.</p>
+            </div>
+          } @else {
+            <div class="cart-items">
+              @for (
+                item of carrito();
+                track item.id_producto
+              ) {
+                <div class="cart-item">
+                  <div class="cart-item-top">
+                    <strong>{{ item.nombre }}</strong>
+
+                    <button
+                      type="button"
+                      class="remove-button"
+                      (click)="quitarProducto(item.id_producto)"
+                    >
+                      ×
+                    </button>
+                  </div>
+
+                  <small>
+                    {{ formatoMoneda(item.precio) }}
+                    por unidad
+                  </small>
+
+                  <div class="cart-item-bottom">
+                    <div class="quantity">
+                      <button
+                        type="button"
+                        (click)="cambiarCantidad(item.id_producto, -1)"
+                      >
+                        −
+                      </button>
+
+                      <span>{{ item.cantidad }}</span>
+
+                      <button
+                        type="button"
+                        (click)="cambiarCantidad(item.id_producto, 1)"
+                      >
+                        +
+                      </button>
+                    </div>
+
+                    <strong>
+                      {{
+                        formatoMoneda(
+                          item.precio * item.cantidad
+                        )
+                      }}
+                    </strong>
+                  </div>
+                </div>
+              }
+            </div>
+          }
+
+          <div class="totals">
+            <div>
+              <span>Subtotal</span>
+
+              <strong>
+                {{ formatoMoneda(subtotal()) }}
+              </strong>
+            </div>
+
+            <div>
+              <span>IVA incluido (16 %)</span>
+
+              <strong>
+                {{ formatoMoneda(iva()) }}
+              </strong>
+            </div>
+
+            <div class="grand-total">
+              <span>Total a pagar</span>
+
+              <strong>
+                {{ formatoMoneda(total()) }}
+              </strong>
+            </div>
+          </div>
+
+          @if (error()) {
+            <div
+              class="error-message"
+              role="alert"
+            >
+              {{ error() }}
+            </div>
+          }
+
+          <button
+            type="button"
+            class="primary-button confirm-button"
+            (click)="confirmar()"
+            [disabled]="procesando()"
+          >
+            Confirmar pedido
+          </button>
+
+          <p class="muted small-note">
+            Los precios ya incluyen IVA.
+            El pedido quedará pendiente de pago.
+          </p>
+        </aside>
+      </div>
+    </div>
+  </div>
+}
+
+@if (detalleVisible(); as pedido) {
+  <div class="modal-backdrop">
+    <div
+      class="modal detail-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="detalle-pedido-title"
+    >
+      <div class="modal-heading">
+        <div>
+          <span class="eyebrow">
+            DETALLES DEL PEDIDO
+          </span>
+
+          <h2 id="detalle-pedido-title">
+            {{ pedido.folio }}
+          </h2>
+
+          <p>{{ fechaTexto(pedido.fecha) }}</p>
+        </div>
+
+        <button
+          type="button"
+          class="close-button"
+          (click)="cerrarDetalle()"
+        >
+          ×
+        </button>
+      </div>
+
+      <div class="detail-section">
+        <div class="detail-pair">
+          <span>Cliente</span>
+          <strong>{{ pedido.cliente_nombre }}</strong>
+        </div>
+
+        <div class="detail-pair">
+          <span>Tipo de entrega</span>
+
+          <strong>
+            {{
+              pedido.canal === 'domicilio'
+                ? 'A domicilio'
+                : 'Sucursal'
+            }}
+          </strong>
+        </div>
+
+        @if (pedido.direccion_entrega) {
+          <div class="detail-pair">
+            <span>Dirección</span>
+            <strong>{{ pedido.direccion_entrega }}</strong>
+          </div>
+        }
+
+        <div class="detail-pair">
+          <span>Estado actual</span>
+
+          <span
+            class="status"
+            [class]="pedido.estado"
+          >
+            {{ servicio.nombreEstado(pedido.estado) }}
+          </span>
+        </div>
+
+        <div class="detail-pair">
+          <span>Pago</span>
+          <strong>Pendiente</strong>
+        </div>
+      </div>
+
+      <h3>Productos</h3>
+
+      <div class="detail-section">
+        @for (
+          item of pedido.detalles;
+          track item.id_producto
+        ) {
+          <div class="detail-pair">
+            <span>
+              {{ item.cantidad }} × {{ item.nombre }}
+            </span>
+
+            <strong>
+              {{ formatoMoneda(item.subtotal) }}
+            </strong>
+          </div>
+        }
+
+        <div class="detail-pair">
+          <span>Subtotal sin IVA</span>
+          <strong>
+            {{ formatoMoneda(pedido.subtotal) }}
+          </strong>
+        </div>
+
+        <div class="detail-pair">
+          <span>
+            IVA incluido ({{ pedido.porcentaje_iva }} %)
+          </span>
+
+          <strong>
+            {{ formatoMoneda(pedido.iva) }}
+          </strong>
+        </div>
+
+        <div class="detail-pair total-detail">
+          <span>Total a pagar</span>
+
+          <strong>
+            {{ formatoMoneda(pedido.total) }}
+          </strong>
+        </div>
+      </div>
+
+      <h3>Historial de estados</h3>
+
+      <div class="history">
+        @for (
+          registro of pedido.historial;
+          track $index
+        ) {
+          <div class="history-item">
+            <span class="history-dot"></span>
+
+            <div>
+              <strong>
+                {{
+                  servicio.nombreEstado(
+                    registro.estado_nuevo
+                  )
+                }}
+              </strong>
+
+              <small>
+                {{ fechaTexto(registro.fecha) }}
+              </small>
+            </div>
+          </div>
+        }
+      </div>
+
+      <div class="detail-actions">
+        @if (pedido.motivo_cancelacion) {
+          <p>Motivo de cancelación: {{ pedido.motivo_cancelacion }}</p>
+          <p>Empleado responsable: {{ pedido.cancelado_por }}</p>
+        }
+        @if (pedido.solicitud_estado === 'pendiente') { <p>Cancelación en revisión por gerencia.</p> }
+        @if (puedeCancelar(pedido)) {
+          <label>Motivo de cancelación
+            <textarea maxlength="500" rows="3" [ngModel]="motivoCancelacion()" (ngModelChange)="motivoCancelacion.set($event)" placeholder="Describe el motivo"></textarea>
+          </label>
+          <button
+            type="button"
+            class="danger-button"
+            [disabled]="motivoCancelacion().trim().length < 5"
+            (click)="cancelar(pedido)"
+          >
+            Solicitar cancelación
+          </button>
+        }
+
+        @if (servicio.siguienteEstado(pedido)) {
+          <button
+            type="button"
+            class="primary-button"
+            (click)="avanzar(pedido)"
+          >
+            Avanzar a
+            {{
+              servicio.nombreEstado(
+                servicio.siguienteEstado(pedido)!
+              )
+            }}
+          </button>
+        }
+
+        <button
+          type="button"
+          class="secondary-button"
+          (click)="cerrarDetalle()"
+        >
+          Cerrar
+        </button>
+      </div>
+    </div>
+  </div>
+}
