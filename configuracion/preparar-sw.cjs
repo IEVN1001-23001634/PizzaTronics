@@ -1,0 +1,12 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const crypto = require('node:crypto');
+const root = path.resolve(__dirname, '../dist/pizzatronics/browser');
+const assets = fs.readdirSync(root).filter(n => /\.(js|css)$/.test(n)).sort();
+const hash = crypto.createHash('sha256');
+for (const n of ['index.html', 'sw.js', ...assets]) hash.update(fs.readFileSync(path.join(root,n)));
+const sw = path.join(root, 'sw.js');
+const source = fs.readFileSync(sw, 'utf8');
+if (!source.includes('__BUILD_ID__')) throw new Error('Service worker sin marcador de compilacion');
+fs.writeFileSync(sw, source.replace('__BUILD_ID__',hash.digest('hex').slice(0,16)).replace('/*BUILD_ASSETS*/[]',JSON.stringify(assets.map(n => '/'+n))));
+console.log('Service worker preparado:', assets.length, 'recursos');
